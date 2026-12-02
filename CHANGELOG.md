@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
@@ -27,5 +29,6 @@ the notes of the version's GitHub Release.
 
 - The template's demonstration devices, Open-Meteo weather example and their manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/gboulvin/gladys-daikin-altherma-local-espaltherma/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-daikin-altherma-local-espaltherma/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gboulvin/gladys-daikin-altherma-local-espaltherma/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/gladys-daikin-altherma-local-espaltherma/releases/tag/v1.1.0

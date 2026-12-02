@@ -8,8 +8,8 @@
     "de": "Daikin-Altherma-Wärmepumpe lokal über ESPAltherma (MQTT)",
     "es": "Bomba de calor Daikin Altherma en local vía ESPAltherma (MQTT)"
   },
-  "version": "1.1.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-daikin-altherma-local-espaltherma:1.1.0",
+  "version": "1.2.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-daikin-altherma-local-espaltherma:1.2.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-daikin-altherma-local-espaltherma/main/cover.png",
   "categories": ["climate"],
