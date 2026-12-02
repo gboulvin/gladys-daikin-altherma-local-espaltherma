@@ -1,30 +1,18 @@
 // -----------------------------------------------------------------------------
 // Integration configuration.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Filled in by the user in Gladys from the `config_schema` of the manifest; the
+// SDK fetches it (`gladys.getConfig()`) and notifies each change
+// (`gladys.onConfigUpdated()`). This module provides the defaults and
+// normalizes the received object, so the rest of the code never meets
+// `undefined`.
 // -----------------------------------------------------------------------------
 
 // Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+// `config_schema` of the manifest (the host has none: the user must give it).
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  mqtt_port: 1883,
+  topic_prefix: 'espaltherma',
 };
 
 /**
@@ -32,14 +20,18 @@ export const DEFAULT_CONFIG = {
  * @param {Record<string, unknown>} raw config returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const port = Number(raw.mqtt_port ?? DEFAULT_CONFIG.mqtt_port);
+  // Slashes at the ends would build topics the board never publishes on.
+  const prefix = String(raw.topic_prefix ?? '')
+    .trim()
+    .replace(/^\/+|\/+$/g, '');
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    mqtt_host: String(raw.mqtt_host ?? '').trim(),
+    mqtt_port: Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_CONFIG.mqtt_port,
+    mqtt_username: String(raw.mqtt_username ?? '').trim(),
+    mqtt_password: String(raw.mqtt_password ?? ''),
+    topic_prefix: prefix || DEFAULT_CONFIG.topic_prefix,
   };
 }

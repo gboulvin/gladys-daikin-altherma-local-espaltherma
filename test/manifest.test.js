@@ -30,7 +30,7 @@ const allFields = [
 ];
 
 // Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+const REGISTRY_LEVEL_ACTIONS = ['test_connection'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -62,6 +62,7 @@ test('every manifest action has a registered handler', () => {
     ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
     ...REGISTRY_LEVEL_ACTIONS,
   ]);
+  assert.equal(handled.size, (manifest.actions ?? []).length, 'one handler per declared action');
   for (const action of manifest.actions ?? []) {
     assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
   }
@@ -201,4 +202,25 @@ test('field placeholders are multi-language objects', () => {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
   }
+});
+
+test('the integration is local only and every manifest text has the four languages', () => {
+  assert.deepEqual(manifest.transports, ['local']);
+  const missing = [];
+  (function walk(node, path) {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, `${path}[${i}]`));
+    } else if (node && typeof node === 'object') {
+      if (typeof node.en === 'string') {
+        for (const lang of ['fr', 'de', 'es']) {
+          if (typeof node[lang] !== 'string') {
+            missing.push(`${path}.${lang}`);
+          }
+        }
+      } else {
+        Object.entries(node).forEach(([key, value]) => walk(value, `${path}.${key}`));
+      }
+    }
+  })(manifest, 'manifest');
+  assert.deepEqual(missing, []);
 });

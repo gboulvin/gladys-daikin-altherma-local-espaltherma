@@ -1,6 +1,11 @@
 # Daikin Altherma local
 
-PAC Daikin Altherma en local via ESP32
+Reads a Daikin Altherma heat pump locally, through an [ESPAltherma](https://github.com/raomin/ESPAltherma) ESP32 board. No cloud account is needed.
+
+## Prerequisites
+
+- An ESPAltherma board plugged on the X10A port of the heat pump, configured to publish on an MQTT broker (Mosquitto, the Home Assistant add-on...).
+- The MQTT broker must be reachable from Gladys on your home network.
 
 ## Installation
 
@@ -10,11 +15,17 @@ PAC Daikin Altherma en local via ESP32
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Fill in the **Configuration** tab: the broker address and port, the user name and password if the broker needs them, and the topic prefix set in ESPAltherma (`espaltherma` by default). Save: the integration connects and its status shows whether the broker is reachable. The **Check the connection** button tells the same.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+The **Daikin Altherma** device offers temperature sensors (outdoor, leaving water, return water, hot water tank, room) and a defrost indicator, with history. Only the values your ESPAltherma configuration sends are updated: the integration recognizes the usual register labels (e.g. "Outdoor air temp.", "Leaving water temp. before BUH", "Inlet water temp.", "DHW tank temp.", "Defrost Operation"). The device is read-only.
+
+## Scenes and dashboards
+
+- **Triggers**: _Defrost started_ (with the outdoor temperature) and _Board connection changed_ (online / offline, from the board's MQTT last will).
+- **Action**: _Check the heat pump link_ returns whether the broker and the board are reachable and the age of the last data, to gate the next actions of a scene.
+- **Widget**: _Heat pump_ shows the outdoor, leaving water and hot water temperatures, the broker and board status, and a button to check the connection.
 
 ## Help
 

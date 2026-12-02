@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00a1e4"/>
+      <stop offset="1" stop-color="#0b3d6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- heat pump unit -->
+  <rect x="470" y="110" width="250" height="230" rx="22" fill="#ffffff"/>
+  <circle cx="595" cy="225" r="78" fill="#e6f4fb" stroke="#0b3d6b" stroke-width="6"/>
+  <g fill="#00a1e4">
+    <path d="M595 225 C575 180 600 150 640 165 C625 185 615 205 595 225Z"/>
+    <path d="M595 225 C640 205 670 230 655 270 C635 255 615 245 595 225Z"/>
+    <path d="M595 225 C615 270 590 300 550 285 C565 265 575 245 595 225Z"/>
+    <path d="M595 225 C550 245 520 220 535 180 C555 195 575 205 595 225Z"/>
+  </g>
+  <circle cx="595" cy="225" r="12" fill="#0b3d6b"/>
+  <rect x="490" y="320" width="210" height="6" rx="3" fill="#b9d9ea"/>
+  <!-- heat waves -->
+  <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.85">
+    <path d="M110 170 q20 -25 0 -50 q-20 -25 0 -50"/>
+    <path d="M160 190 q20 -25 0 -50 q-20 -25 0 -50"/>
+    <path d="M210 170 q20 -25 0 -50 q-20 -25 0 -50"/>
+  </g>
+  <!-- chip -->
+  <rect x="110" y="250" width="110" height="110" rx="12" fill="#ffffff"/>
+  <rect x="135" y="275" width="60" height="60" rx="6" fill="#0b3d6b"/>
+  <g stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+    <path d="M230 285h24M230 325h24M76 285h24M76 325h24"/>
+  </g>
+  <path d="M254 305 H470" stroke="#ffffff" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <text x="60" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="58" font-weight="700" fill="#ffffff">Daikin Altherma</text>
+  <text x="60" y="495" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#d6eefb">local · ESPAltherma</text>
+</svg>

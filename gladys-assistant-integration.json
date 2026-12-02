@@ -3,176 +3,331 @@
   "type": "device",
   "name": "Daikin Altherma local",
   "description": {
-    "en": "PAC Daikin Altherma en local via ESP32",
-    "fr": "Intégration Daikin Altherma local (ESPAltherma) pour Gladys Assistant.",
-    "de": "Daikin Altherma local (ESPAltherma)-Integration für Gladys Assistant.",
-    "es": "Integración de Daikin Altherma local (ESPAltherma) para Gladys Assistant."
+    "en": "Daikin Altherma heat pump read locally via ESPAltherma (MQTT)",
+    "fr": "PAC Daikin Altherma lue en local via ESPAltherma (MQTT)",
+    "de": "Daikin-Altherma-Wärmepumpe lokal über ESPAltherma (MQTT)",
+    "es": "Bomba de calor Daikin Altherma en local vía ESPAltherma (MQTT)"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-daikin-altherma-local-espaltherma:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-daikin-altherma-local-espaltherma/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Plug an ESPAltherma board on the heat pump and point it to an MQTT broker. Enter the same broker here.",
+        "fr": "Branchez une carte ESPAltherma sur la PAC et pointez-la vers un broker MQTT. Indiquez ici le même broker.",
+        "de": "Schließen Sie eine ESPAltherma-Platine an die Wärmepumpe an und verweisen Sie sie auf einen MQTT-Broker. Geben Sie hier denselben Broker an.",
+        "es": "Conecte una placa ESPAltherma a la bomba de calor y apúntela a un broker MQTT. Indique aquí el mismo broker."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/raomin/ESPAltherma",
+          "label": {
+            "en": "ESPAltherma project",
+            "fr": "Projet ESPAltherma",
+            "de": "ESPAltherma-Projekt",
+            "es": "Proyecto ESPAltherma"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "mqtt_host",
+      "type": "string",
+      "label": {
+        "en": "MQTT broker address",
+        "fr": "Adresse du broker MQTT",
+        "de": "Adresse des MQTT-Brokers",
+        "es": "Dirección del broker MQTT"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Host name or IP address of the broker, on your home network.",
+        "fr": "Nom d'hôte ou adresse IP du broker, sur votre réseau local.",
+        "de": "Hostname oder IP-Adresse des Brokers in Ihrem Heimnetz.",
+        "es": "Nombre de host o dirección IP del broker, en su red local."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": {
+        "en": "e.g. 192.168.1.10",
+        "fr": "ex. 192.168.1.10",
+        "de": "z. B. 192.168.1.10",
+        "es": "p. ej. 192.168.1.10"
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
+      "key": "mqtt_port",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "MQTT port",
+        "fr": "Port MQTT",
+        "de": "MQTT-Port",
+        "es": "Puerto MQTT"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Port of the broker (1883 by default).",
+        "fr": "Port du broker (1883 par défaut).",
+        "de": "Port des Brokers (standardmäßig 1883).",
+        "es": "Puerto del broker (1883 por defecto)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 1883,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "mqtt_username",
+      "type": "string",
+      "label": {
+        "en": "MQTT user name",
+        "fr": "Nom d'utilisateur MQTT",
+        "de": "MQTT-Benutzername",
+        "es": "Usuario MQTT"
+      },
+      "description": {
+        "en": "Leave empty if the broker has no authentication.",
+        "fr": "Laissez vide si le broker n'a pas d'authentification.",
+        "de": "Leer lassen, wenn der Broker keine Authentifizierung hat.",
+        "es": "Déjelo vacío si el broker no tiene autenticación."
+      },
+      "required": false
+    },
+    {
+      "key": "mqtt_password",
+      "type": "secret",
+      "label": {
+        "en": "MQTT password",
+        "fr": "Mot de passe MQTT",
+        "de": "MQTT-Passwort",
+        "es": "Contraseña MQTT"
+      },
+      "required": false
+    },
+    {
+      "key": "topic_prefix",
+      "type": "string",
+      "label": {
+        "en": "Topic prefix",
+        "fr": "Préfixe des topics",
+        "de": "Topic-Präfix",
+        "es": "Prefijo de los topics"
+      },
+      "description": {
+        "en": "MQTT topic prefix set in ESPAltherma (espaltherma by default).",
+        "fr": "Préfixe MQTT réglé dans ESPAltherma (espaltherma par défaut).",
+        "de": "In ESPAltherma eingestelltes MQTT-Präfix (standardmäßig espaltherma).",
+        "es": "Prefijo MQTT definido en ESPAltherma (espaltherma por defecto)."
+      },
+      "placeholder": {
+        "en": "espaltherma",
+        "fr": "espaltherma",
+        "de": "espaltherma",
+        "es": "espaltherma"
+      },
+      "required": false,
+      "default": "espaltherma"
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Check the connection",
+        "fr": "Vérifier la connexion",
+        "de": "Verbindung prüfen",
+        "es": "Comprobar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "defrost_started",
+      "label": {
+        "en": "Defrost started",
+        "fr": "Dégivrage démarré",
+        "de": "Abtauung gestartet",
+        "es": "Desescarche iniciado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The heat pump started a defrost cycle.",
+        "fr": "La PAC a démarré un cycle de dégivrage.",
+        "de": "Die Wärmepumpe hat einen Abtauzyklus gestartet.",
+        "es": "La bomba de calor inició un ciclo de desescarche."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Heat pump",
+            "fr": "Pompe à chaleur",
+            "de": "Wärmepumpe",
+            "es": "Bomba de calor"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "outdoor_temperature",
+          "type": "number",
+          "label": {
+            "en": "Outdoor temperature (°C)",
+            "fr": "Température extérieure (°C)",
+            "de": "Außentemperatur (°C)",
+            "es": "Temperatura exterior (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Board connection changed",
+        "fr": "Connexion de la carte modifiée",
+        "de": "Verbindung der Platine geändert",
+        "es": "Conexión de la placa modificada"
+      },
+      "description": {
+        "en": "The ESP32 board went online or offline.",
+        "fr": "La carte ESP32 est passée en ligne ou hors ligne.",
+        "de": "Die ESP32-Platine ging online oder offline.",
+        "es": "La placa ESP32 pasó a estar en línea o sin conexión."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Heat pump",
+            "fr": "Pompe à chaleur",
+            "de": "Wärmepumpe",
+            "es": "Bomba de calor"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "status",
+          "type": "select",
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "check_connection",
+      "label": {
+        "en": "Check the heat pump link",
+        "fr": "Vérifier la liaison avec la PAC",
+        "de": "Verbindung zur Wärmepumpe prüfen",
+        "es": "Comprobar el enlace con la bomba de calor"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Tells whether the broker and the board are reachable and how fresh the data is.",
+        "fr": "Indique si le broker et la carte sont joignables et l'âge des données.",
+        "de": "Zeigt, ob Broker und Platine erreichbar sind und wie aktuell die Daten sind.",
+        "es": "Indica si el broker y la placa son accesibles y la antigüedad de los datos."
       },
       "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "broker_connected",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Broker connected",
+            "fr": "Broker connecté",
+            "de": "Broker verbunden",
+            "es": "Broker conectado"
+          }
+        },
+        {
+          "key": "board_online",
+          "type": "boolean",
+          "label": {
+            "en": "Board online",
+            "fr": "Carte en ligne",
+            "de": "Platine online",
+            "es": "Placa en línea"
+          }
+        },
+        {
+          "key": "data_age_seconds",
+          "type": "number",
+          "label": {
+            "en": "Age of the data (s, -1 if none)",
+            "fr": "Âge des données (s, -1 si aucune)",
+            "de": "Alter der Daten (s, -1 wenn keine)",
+            "es": "Antigüedad de los datos (s, -1 si no hay)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "heat_pump_status",
+      "label": {
+        "en": "Heat pump",
+        "fr": "Pompe à chaleur",
+        "de": "Wärmepumpe",
+        "es": "Bomba de calor"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Outdoor, leaving water and hot water temperatures, plus the link status.",
+        "fr": "Températures extérieure, départ d'eau et eau chaude, et état de la liaison.",
+        "de": "Außen-, Vorlauf- und Warmwassertemperatur sowie Verbindungsstatus.",
+        "es": "Temperaturas exterior, de impulsión y agua caliente, y estado del enlace."
+      },
+      "icon": "thermometer",
       "action_timeout_seconds": 15
     }
   ]
