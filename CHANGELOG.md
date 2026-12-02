@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Daikin Altherma local integration, created from the Gladys JavaScript template.
+- Local reading of a Daikin Altherma heat pump through ESPAltherma over MQTT (built-in minimal MQTT client): outdoor, leaving water, return water, hot water tank and room temperatures, defrost indicator.
+- Scene triggers `defrost_started` and `connection_changed`, scene action `check_connection`, dashboard widget `heat_pump_status`, and a "Check the connection" button.
+- Descriptions and texts in English, French, German and Spanish; cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked against the latest release: already at 0.16.1.
+
+### Removed
+
+- The template's demonstration devices, Open-Meteo weather example and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-daikin-altherma-local-espaltherma/commits/main

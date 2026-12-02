@@ -3,71 +3,66 @@ import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { resetRuntime, runtime } from '../src/devices/heatPump.js';
+import { HEAT_PUMP_WIDGET, WIDGETS, describeLinkMessage, refreshWidgets } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
 
 const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const config = normalizeConfig({ mqtt_host: 'broker.local' });
+const widget = WIDGETS[HEAT_PUMP_WIDGET];
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+const getContent = () =>
+  widget.get(gladys, { settings: {}, language: 'en', units: 'metric', config });
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
+test('the content is valid in every link state', async () => {
+  for (const [broker, board] of [
+    [false, null],
+    [true, true],
+    [true, false],
+  ]) {
+    resetRuntime();
+    runtime.brokerConnected = broker;
+    runtime.boardOnline = board;
+    assert.deepEqual(validateWidgetContent(await getContent()), []);
   }
+  resetRuntime();
 });
 
 test('the live tiles reference features the integration publishes', async () => {
   const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+    buildDiscoveredDevices(gladys, config).flatMap((d) => d.features.map((f) => f.external_id)),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
+  const tiles = (await getContent()).components.filter((c) => c.device_feature);
+  assert.ok(tiles.length >= 3);
+  for (const tile of tiles) {
     assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
   }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
+test('the button answers a toast in four languages, unknown actions fail', async () => {
+  const buttons = (await getContent()).components.filter((c) => c.type === 'button');
+  assert.equal(buttons.length, 1);
+  const message = await widget.action(gladys, {
+    actionKey: buttons[0].action.key,
+    params: {},
+    settings: {},
+    config,
+  });
+  for (const lang of ['en', 'fr', 'de', 'es']) {
+    assert.ok(message[lang] && message[lang].length <= 200);
   }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
+    widget.action(gladys, { actionKey: 'nope', params: {}, settings: {}, config }),
     /Unknown widget action/,
   );
+});
+
+test('the link message covers every state', () => {
+  const base = { configured: true, brokerConnected: true, dataAgeSeconds: 12 };
+  assert.match(describeLinkMessage({ ...base, configured: false }).en, /No MQTT broker/);
+  assert.match(describeLinkMessage({ ...base, brokerConnected: false }).en, /unreachable/);
+  assert.match(describeLinkMessage({ ...base, dataAgeSeconds: -1 }).en, /no data/);
+  assert.match(describeLinkMessage(base).fr, /12 s/);
 });
 
 test('refreshWidgets nudges every widget', () => {
